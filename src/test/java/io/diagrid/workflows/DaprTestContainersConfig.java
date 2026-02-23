@@ -2,6 +2,7 @@ package io.diagrid.workflows;
 
 import io.dapr.testcontainers.Component;
 import io.dapr.testcontainers.DaprContainer;
+import io.dapr.testcontainers.Subscription;
 import io.dapr.testcontainers.WorkflowDashboardContainer;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -10,6 +11,7 @@ import org.springframework.core.env.Environment;
 import org.testcontainers.DockerClientFactory;
 import org.testcontainers.containers.Network;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.rabbitmq.RabbitMQContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import java.util.HashMap;
@@ -36,16 +38,33 @@ public class DaprTestContainersConfig {
 
   @Bean
   @ServiceConnection
-  DaprContainer daprContainer(Network network, PostgreSQLContainer postgreSQLContainer) {
+  DaprContainer daprContainer(Network network, PostgreSQLContainer postgreSQLContainer,
+                              RabbitMQContainer rabbitMQContainer) {
+
+    Map<String, String> rabbitMqProperties = new HashMap<>();
+    rabbitMqProperties.put("connectionString", "amqp://guest:guest@rabbitmq:5672");
+    rabbitMqProperties.put("user", "guest");
+    rabbitMqProperties.put("password", "guest");
 
     return new DaprContainer(DaprContainer.getDefaultImageName())
         .withNetwork(network)
         .withAppName("demo-dapr")
         .withAppPort(8080)
         .withComponent(stateStoreComponent)
+        .withComponent(new Component("pubsub", "pubsub.rabbitmq", "v1", rabbitMqProperties))
+        .withSubscription(new Subscription("demo-dapr", "pubsub", "topic", "/subscribe"))
         .withAppChannelAddress("host.testcontainers.internal")
         .withAppHealthCheckPath("/actuator/health")
-        .dependsOn(postgreSQLContainer);
+        .dependsOn(postgreSQLContainer)
+        .dependsOn(rabbitMQContainer);
+  }
+
+  @Bean
+  public RabbitMQContainer rabbitMQContainer(Network network) {
+    return new RabbitMQContainer(DockerImageName.parse("rabbitmq:3.7.25-management-alpine"))
+        .withExposedPorts(5672)
+        .withNetworkAliases("rabbitmq")
+        .withNetwork(network);
   }
 
   @Bean
