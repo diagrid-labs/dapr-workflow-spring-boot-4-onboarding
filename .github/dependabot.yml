@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      dapr:
+        patterns:
+          - "io.dapr*"
+      spring-boot:
+        patterns:
+          - "org.springframework.boot*"
+      quarkus:
+        patterns:
+          - "io.quarkus*"
+          - "io.quarkiverse*"
+    # Keep the Dapr SDK in step with the daprd image the tests pin (DAPR_IMAGE_TAG, default 1.19.2).
+    # The PostgreSQL (postgres:17.5) and RabbitMQ (rabbitmq:3.7.25-management-alpine) test images are
+    # pinned in DaprTestContainersConfig.java. Dependabot can't see them, so bump them by hand.
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
