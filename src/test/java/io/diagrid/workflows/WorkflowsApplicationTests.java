@@ -4,6 +4,8 @@ import io.dapr.spring.boot4.autoconfigure.client.DaprClientSB4AutoConfiguration;
 import io.dapr.springboot.DaprAutoConfiguration;
 import io.dapr.testcontainers.DaprContainer;
 import io.dapr.testcontainers.wait.strategy.DaprWait;
+import io.dapr.workflows.client.DaprWorkflowClient;
+import io.dapr.workflows.client.WorkflowRuntimeStatus;
 import io.diagrid.workflows.services.CounterService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,6 +46,9 @@ class WorkflowsApplicationTests {
 
   @Autowired
   private DaprContainer daprContainer;
+
+  @Autowired
+  private DaprWorkflowClient workflowClient;
 
 
   RestTestClient client;
@@ -125,6 +130,39 @@ class WorkflowsApplicationTests {
     assertEquals("userSignUp", data.get("event_type"));
     assertEquals("42", data.get("id"));
     assertEquals("Serialization Test", data.get("message"));
+  }
+
+  @Test
+  void startReturnsInstanceIdAndWorkflowCompletesWithOutput() throws Exception {
+    EntityExchangeResult<String> result = client.post()
+        .uri("/start").exchange()
+        .expectStatus().isOk().returnResult(String.class);
+
+    String instanceId = result.getResponseBody();
+    assertNotNull(instanceId);
+    assertFalse(instanceId.isBlank());
+
+    var state = workflowClient.waitForWorkflowCompletion(instanceId, Duration.ofSeconds(30), true);
+    assertNotNull(state);
+    assertEquals(WorkflowRuntimeStatus.COMPLETED, state.getRuntimeStatus());
+    assertEquals("Workflow completed", state.readOutputAs(String.class));
+  }
+
+  @Test
+  void eventsEndpointReturnsConfirmationText() {
+    Event event = new Event("7", "Payload check", null);
+
+    EntityExchangeResult<String> result = client.post()
+        .uri("/events")
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(event)
+        .exchange()
+        .expectStatus().isOk().returnResult(String.class);
+
+    assertEquals("Event Published", result.getResponseBody());
+
+    await().atMost(Duration.ofSeconds(15))
+        .until(subscriberController.getAllEvents()::size, equalTo(1));
   }
 
 }
