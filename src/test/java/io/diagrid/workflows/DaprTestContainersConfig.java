@@ -2,6 +2,7 @@ package io.diagrid.workflows;
 
 import io.dapr.testcontainers.Component;
 import io.dapr.testcontainers.DaprContainer;
+import io.dapr.testcontainers.DaprContainerConstants;
 import io.dapr.testcontainers.Subscription;
 import io.dapr.testcontainers.WorkflowDashboardContainer;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -50,11 +51,11 @@ public class DaprTestContainersConfig {
     rabbitMqProperties.put("password", "guest");
 
     return new DaprContainer(DockerImageName.parse("daprio/daprd:" + TAG)
-            .asCompatibleSubstituteFor("daprio/daprd:1.19.1"))
+            .asCompatibleSubstituteFor(DaprContainerConstants.DAPR_RUNTIME_IMAGE_TAG))
         .withPlacementImage(DockerImageName.parse("daprio/placement:" + TAG)
-            .asCompatibleSubstituteFor("daprio/placement:1.19.1"))
+            .asCompatibleSubstituteFor(DaprContainerConstants.DAPR_PLACEMENT_IMAGE_TAG))
         .withSchedulerImage(DockerImageName.parse("daprio/scheduler:" + TAG)
-            .asCompatibleSubstituteFor("daprio/scheduler:1.19.1"))
+            .asCompatibleSubstituteFor(DaprContainerConstants.DAPR_SCHEDULER_IMAGE_TAG))
         .withNetwork(network)
         .withAppName("demo-dapr")
         .withAppPort(8080)
