@@ -21,6 +21,9 @@ import java.util.Map;
 @TestConfiguration(proxyBeanMethods = false)
 public class DaprTestContainersConfig {
 
+  // daprd, placement and scheduler run on the same tag. CI sets DAPR_IMAGE_TAG (default 1.19.2).
+  private static final String TAG = System.getenv().getOrDefault("DAPR_IMAGE_TAG", "1.19.2");
+
   Map<String, String> postgreSQLDetails = new HashMap<>();
 
   {{
@@ -46,7 +49,12 @@ public class DaprTestContainersConfig {
     rabbitMqProperties.put("user", "guest");
     rabbitMqProperties.put("password", "guest");
 
-    return new DaprContainer(DaprContainer.getDefaultImageName())
+    return new DaprContainer(DockerImageName.parse("daprio/daprd:" + TAG)
+            .asCompatibleSubstituteFor("daprio/daprd:1.19.1"))
+        .withPlacementImage(DockerImageName.parse("daprio/placement:" + TAG)
+            .asCompatibleSubstituteFor("daprio/placement:1.19.1"))
+        .withSchedulerImage(DockerImageName.parse("daprio/scheduler:" + TAG)
+            .asCompatibleSubstituteFor("daprio/scheduler:1.19.1"))
         .withNetwork(network)
         .withAppName("demo-dapr")
         .withAppPort(8080)
@@ -78,7 +86,7 @@ public class DaprTestContainersConfig {
 
   @Bean
   public PostgreSQLContainer postgreSQLContainer(Network network) {
-    return new PostgreSQLContainer(DockerImageName.parse("postgres"))
+    return new PostgreSQLContainer(DockerImageName.parse("postgres:17.5"))
         .withNetworkAliases("postgresql")
         .withDatabaseName("dapr")
         .withUsername("postgres")
