@@ -2,7 +2,7 @@ package io.diagrid.workflows;
 
 import io.dapr.client.DaprClient;
 import io.dapr.serializer.DaprObjectSerializer;
-import io.dapr.spring.boot4.autoconfigure.client.Jackson3ObjectSerializer;
+import io.dapr.spring.boot.autoconfigure.client.Jackson3ObjectSerializer;
 import io.dapr.spring.messaging.DaprMessagingTemplate;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
