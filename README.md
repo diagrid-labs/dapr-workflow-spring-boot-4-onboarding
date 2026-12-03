@@ -62,10 +62,10 @@ It opens your browser at `http://localhost:9090`. If another process already use
 
 ## Project structure
 
-- `pom.xml` — Maven build using `spring-boot-starter-parent` 4.2.0 and `dapr-spring-boot-starter` 1.19.1.
-- `src/main/java/io/...` — workflow, activity, and controller sources.
-- `src/main/resources/application.properties` — Spring configuration.
-- `src/test/` — Testcontainers-based integration tests (Dapr 1.19.2, PostgreSQL and RabbitMQ).
+- `pom.xml`: Maven build using `spring-boot-starter-parent` 4.2.0 and `dapr-spring-boot-starter` 1.19.1.
+- `src/main/java/io/...`: workflow, activity, and controller sources.
+- `src/main/resources/application.properties`: Spring configuration.
+- `src/test/`: Testcontainers-based integration tests (Dapr 1.19.2, PostgreSQL and RabbitMQ).
 
 ## Related
 
